@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#efe3c9">
+<title>CREAM — Your Web Portal</title>
+<style>
+:root{--cream:#efe3c9;--cream2:#f8f3e9;--ink:#493a2b;--muted:#887b69;--line:#ded2bd;--white:#fff;--shadow:0 8px 28px #5b493018}
+*{box-sizing:border-box}body{margin:0;background:#f7f5f0;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit}
+.browser{min-height:100vh;display:flex;flex-direction:column}.chrome{background:var(--cream);padding:9px 12px 0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabrow{display:flex;align-items:end;gap:5px;overflow-x:auto;scrollbar-width:thin;white-space:nowrap;min-height:37px}
+.tab{height:37px;min-width:130px;max-width:220px;flex:0 1 190px;background:#e2d7c4;border-radius:11px 11px 0 0;padding:0 8px 0 10px;display:flex;align-items:center;gap:7px;border:1px solid transparent;border-bottom:0;color:#6c5c49;user-select:none}
+.tab.active{background:#f7f5f0;color:var(--ink);border-color:var(--line)}
+.tab .tabname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left;border:0;background:none;padding:0;min-width:0}
+.close{border:0;background:transparent;border-radius:50%;width:24px;height:24px;flex:none}.close:hover{background:#00000012}
+.addtab,.toolbar button{border:0;background:transparent;border-radius:9px;padding:8px}.addtab:hover,.toolbar button:hover{background:#ffffff80}
+.toolbar{display:flex;align-items:center;gap:5px;padding:8px 0 10px}.toolbar button{width:35px;height:35px;font-size:17px}.toolbar button:disabled{opacity:.32;cursor:default}
+.address{height:38px;display:flex;align-items:center;gap:8px;flex:1;background:#fff;border:1px solid #e4dacb;border-radius:22px;padding:0 13px;min-width:80px;box-shadow:inset 0 1px 2px #00000008}.address span{color:#9a8e7d}.address input{border:0;outline:0;background:transparent;width:100%;color:var(--ink);min-width:0}.toolbar .go{background:#fff;border:1px solid var(--line);width:auto;padding:0 14px}
+.page{width:min(1040px,100%);margin:0 auto;padding:34px 24px 60px;flex:1}.hero{text-align:center;padding:22px 0 28px}.logo{font-size:clamp(38px,7vw,62px);font-weight:850;letter-spacing:-3px;margin:0;color:var(--ink)}.logo .scoop{display:inline-block;transform:rotate(-12deg);font-size:.75em;margin-right:5px}.tagline{color:var(--muted);margin:3px 0 0}
+.searchbox{max-width:690px;margin:25px auto 0;display:flex;gap:8px;background:#fff;border:1px solid var(--line);padding:7px 8px 7px 17px;border-radius:18px;box-shadow:var(--shadow)}.searchbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:8px;color:var(--ink)}
+.primary{border:0;background:var(--ink);color:#fff;border-radius:13px;padding:9px 17px;font-weight:650}.primary:hover{background:#66523d}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}.sectionhead h2{font-size:17px;margin:0}.hint{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tile{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px 14px;text-align:left;box-shadow:0 3px 12px #5b49300a;transition:.15s;min-height:105px}.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#c8b99f}.tile .emoji{font-size:25px;display:block;margin-bottom:9px}.tile strong{display:block}.tile small{color:var(--muted)}
+.panels{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:20px}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px}.panel h3{margin:0 0 12px;font-size:15px}.quicklist{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);background:var(--cream2);border-radius:999px;padding:7px 12px;font-size:13px}
+.toolview{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;min-height:350px;box-shadow:var(--shadow)}.toolview h1{margin-top:0}.toolview input,.toolview textarea{border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;background:#fff;color:var(--ink)}.toolview textarea{min-height:180px;resize:vertical}
+.webnote{background:#f8f3e9;border:1px solid var(--line);padding:15px;border-radius:13px;color:#6d5e4c;overflow-wrap:anywhere}.webactions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.footer{text-align:center;color:#a39786;font-size:12px;padding:22px}
+@media(max-width:700px){.page{padding:22px 15px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panels{grid-template-columns:1fr}.tab{min-width:112px}.toolbar{gap:2px}.toolbar button{width:31px;padding:5px}.toolbar .go{width:auto;padding:0 10px}.searchbox{border-radius:15px}.searchbox .primary{padding:8px 12px}}
+input,textarea,select{font-size:16px!important}
+.chrome{padding-top:calc(9px + env(safe-area-inset-top))}
+.tab{-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}.tab.dragging{opacity:.6;box-shadow:0 0 0 2px #c8b99f}.close{width:30px;height:30px}
+select{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:8px;align-items:center}.row .chip:first-child{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){.toolbar{flex-wrap:wrap}.address{order:9;flex-basis:70%}.toolbar .go{order:10;height:38px}}
+.video{width:100%;aspect-ratio:16/9;border:0;border-radius:13px;background:#000}
+.wiki{overflow-wrap:anywhere;line-height:1.8}.wiki img{max-width:100%;height:auto}.wiki table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:13px}.wiki td,.wiki th{border:1px solid var(--line);padding:4px 8px}.wiki a{color:#8a5a22}
+.wikisearch{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<div class="browser">
+<header class="chrome">
+ <div class="tabrow" id="tabs" aria-label="タブ一覧"></div>
+ <div class="toolbar">
+  <button title="戻る" id="back">←</button><button title="進む" id="forward">→</button><button title="更新" id="reload">⟳</button><button title="ホーム" id="home">⌂</button>
+  <div class="address"><span>⌕</span><input id="url" aria-label="URLまたは検索語句" placeholder="検索またはURLを入力" autocomplete="off"></div>
+  <button class="go" id="navigate">移動</button><button title="タブを複製" id="dup">⧉</button><button title="閉じたタブを復元" id="restore">↶</button><button title="閲覧履歴" id="historyBtn">🕘</button><button title="ブックマークに追加" id="bookmark">☆</button>
+ </div>
+</header>
+<main class="page" id="content"></main>
+<footer class="footer">CREAM v1.3 · Made for curious minds</footer>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const STORE="cream-v11-state";
+let state=loadState();
+let tabs=state.tabs,active=state.active,nextId=state.nextId;
+let bookmarks=state.bookmarks;
+let timerId=null,timerEnd=0;
+let visits=state.history||[],closed=state.closed||[];
+const ENGINES={google:["Google","https://www.google.com/search?q="],bing:["Bing","https://www.bing.com/search?q="],duckduckgo:["DuckDuckGo","https://duckduckgo.com/?q="]};
+let engine=Object.hasOwn(ENGINES,state.engine)?state.engine:"google";
+function loadState(){
+ try{
+  const s=JSON.parse(localStorage.getItem(STORE)||"null");
+  if(s&&Array.isArray(s.tabs)){
+   const http=v=>/^https?:\/\//i.test(v);
+   const ok=e=>e&&["home","tool","web","history"].includes(e.kind)&&(e.kind!=="web"||http(e.value));
+   const good=t=>t&&Number.isInteger(t.id)&&Array.isArray(t.entries)&&t.entries.length&&t.entries.every(ok)&&Number.isInteger(t.index)&&t.entries[t.index];
+   const valid=s.tabs.filter(good);
+   const list=a=>Array.isArray(a)?a:[];
+   const link=b=>b&&http(b.url);
+   if(valid.length)return {tabs:valid,active:valid.some(t=>t.id===s.active)?s.active:valid[0].id,nextId:Math.max(Number(s.nextId)||0,...valid.map(t=>t.id+1)),bookmarks:list(s.bookmarks).filter(link),history:list(s.history).filter(link),closed:list(s.closed).filter(good),engine:s.engine};
+  }
+ }catch(e){}
+ return {tabs:[makeTab(1)],active:1,nextId:2,bookmarks:[],history:[],closed:[]};
+}
+function makeTab(id){return {id,title:"CREAM",kind:"home",value:"",entries:[{kind:"home",title:"CREAM",value:""}],index:0}}
+function saveState(){
+ try{localStorage.setItem(STORE,JSON.stringify({tabs,active,nextId,bookmarks,history:visits,closed,engine}));}
+ catch(e){console.warn("CREAM: 保存できませんでした",e)}
+}
+function current(){return tabs.find(t=>t.id===active)||tabs[0]}
+function currentEntry(){const t=current();return t.entries[t.index]}
+function renderTabs(){
+ const box=$("#tabs");box.innerHTML="";
+ tabs.forEach(t=>{
+  const el=document.createElement("div");el.className="tab"+(t.id===active?" active":"");el.dataset.tabId=t.id;el.title="中央クリックでタブを閉じる";
+  const name=document.createElement("button");name.className="tabname";name.textContent=(t.kind==="home"?"🍦 ":t.kind==="tool"?"🧰 ":t.kind==="history"?"🕘 ":"🌐 ")+t.title;name.onclick=()=>{active=t.id;render()};
+  const close=document.createElement("button");close.className="close";close.textContent="×";close.title="タブを閉じる";close.onclick=e=>{e.stopPropagation();closeTab(t.id)};
+  el.append(name,close);box.append(el);
+ });
+ const add=document.createElement("button");add.className="addtab";add.textContent="＋";add.title="新しいタブ";add.onclick=newTab;box.append(add);
+}
+function render(){
+ if(!tabs.length){tabs=[makeTab(nextId++)];active=tabs[0].id}
+ const t=current(),entry=currentEntry();t.kind=entry.kind;t.title=entry.title;t.value=entry.value;
+ renderTabs();$("#url").value=entry.kind==="web"?entry.value:"";
+ $("#back").disabled=t.index<=0;$("#forward").disabled=t.index>=t.entries.length-1;
+ const c=$("#content");
+ if(entry.kind==="home")c.innerHTML=homeHTML();
+ else if(entry.kind==="tool")c.innerHTML=toolHTML(entry.value);
+ else if(entry.kind==="history")c.innerHTML=historyHTML();
+ else c.innerHTML=webHTML(entry.value);
+ $("#restore").disabled=!closed.length;
+ $("#tabs .active")?.scrollIntoView({block:"nearest",inline:"nearest"});
+ if(entry.kind==="web")loadWiki(entry.value);
+ if(timerEnd)showTimer();
+ saveState();
+}
+function historyHTML(){return `<div class="toolview"><h1>🕘 閲覧履歴</h1><p class="hint">CREAMから開いたアドレスを新しい順に200件まで記録します。</p>${visits.length?'<button class="chip" id="clearHistory">履歴をすべて消去</button>'+visits.map((h,i)=>`<div class="row"><button class="chip" data-history="${i}">${escapeHTML(h.title)}<br><span class="hint">${escapeHTML(new Date(h.time).toLocaleString("ja-JP"))}</span></button></div>`).join(""):"<p>まだ履歴はありません。</p>"}</div>`}
+function showTimer(){
+ const n=Math.max(0,Math.ceil((timerEnd-Date.now())/1000)),d=$("#timerDisplay");
+ if(d)d.textContent=n?n+" 秒":"時間です！";
+ if(!n){clearInterval(timerId);timerId=null;timerEnd=0;setTimeout(()=>alert("タイマー終了！"),50)}
+}
+function duplicateTab(){const t=JSON.parse(JSON.stringify(current()));t.id=nextId++;tabs.splice(tabs.findIndex(x=>x.id===active)+1,0,t);active=t.id;render()}
+function restoreTab(){const t=closed.pop();if(!t)return;t.id=nextId++;tabs.push(t);active=t.id;render()}
+function homeHTML(){return `<section class="hero"><h1 class="logo"><span class="scoop">🍦</span>CREAM</h1><p class="tagline">Your personal web portal.</p>
+<form class="searchbox" id="searchForm"><input id="query" placeholder="検索したい言葉やURLを入力..." autocomplete="off"><button class="primary">検索</button></form></section>
+<p><label class="hint">検索エンジン <select id="engine">${Object.entries(ENGINES).map(([k,v])=>`<option value="${k}"${k===engine?" selected":""}>${v[0]}</option>`).join("")}</select></label></p>
+<div class="sectionhead"><h2>よく使う場所</h2><span class="hint">タップして開く</span></div>
+<div class="grid">
+<button class="tile" data-url="https://www.youtube.com/"><span class="emoji">▶️</span><strong>YouTube</strong><small>動画を見る</small></button>
+<button class="tile" data-url="https://www.google.com/"><span class="emoji">🔎</span><strong>Google</strong><small>ウェブ検索</small></button>
+<button class="tile" data-url="https://ja.wikipedia.org/"><span class="emoji">📚</span><strong>Wikipedia</strong><small>知識を調べる</small></button>
+<button class="tile" data-url="https://github.com/"><span class="emoji">💻</span><strong>GitHub</strong><small>ものづくり</small></button></div>
+<div class="panels"><section class="panel"><h3>🧰 CREAM TOOLS</h3><div class="quicklist"><button class="chip" data-tool="メモ帳">📝 メモ帳</button><button class="chip" data-tool="電卓">🧮 電卓</button><button class="chip" data-tool="タイマー">⏱️ タイマー</button></div></section>
+<section class="panel"><h3>☆ ブックマーク</h3><div class="quicklist">${bookmarks.length?bookmarks.map((b,i)=>`<span><button class="chip" data-bookmark="${i}">${escapeHTML(b.title)}</button><button class="close" data-unmark="${i}" aria-label="ブックマークを削除">×</button></span>`).join(""):'<span class="hint">まだ登録されていません。☆から追加できます。</span>'}</div></section></div>`}
+function parseURL(v){try{return new URL(v)}catch{return null}}
+function youtubeId(v){
+ const u=parseURL(v);if(!u)return null;const h=u.hostname.replace(/^(www|m)\./,"");
+ const id=h==="youtu.be"?u.pathname.slice(1):h==="youtube.com"?(u.searchParams.get("v")||u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]):null;
+ return /^[\w-]{11}$/.test(id||"")?id:null;
+}
+function wikiInfo(v){
+ const u=parseURL(v),m=u?.hostname.match(/^(?:(ja|en)(?:\.m)?|www)?\.?wikipedia\.org$/);if(!m)return null;
+ let title="";try{title=decodeURIComponent(u.pathname.match(/^\/wiki\/(.+)/)?.[1]||"")}catch{}
+ return {lang:m[1]||"ja",title};
+}
+async function wikiAPI(lang,params){
+ const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?`+new URLSearchParams({format:"json",formatversion:"2",origin:"*",...params}));
+ if(!r.ok)throw new Error(r.status);const j=await r.json();if(j.error)throw new Error(j.error.code);return j;
+}
+const wikiURL=(lang,title)=>`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g,"_"))}`;
+function cleanWiki(html,lang){
+ const doc=new DOMParser().parseFromString(html,"text/html");
+ doc.querySelectorAll("script,style,link,meta,iframe,object,embed,form,input,button,video,audio,svg,math,.mw-editsection,.navbox").forEach(e=>e.remove());
+ doc.body.querySelectorAll("*").forEach(el=>{
+  const href=el.getAttribute("href"),src=el.getAttribute("src"),keep={};
+  for(const n of ["alt","width","height","colspan","rowspan"])if(el.hasAttribute(n))keep[n]=el.getAttribute(n);
+  [...el.attributes].forEach(a=>el.removeAttribute(a.name));
+  for(const n in keep)el.setAttribute(n,keep[n]);
+  if(el.tagName==="IMG"&&src){const u=new URL(src,`https://${lang}.wikipedia.org`);if(u.protocol==="https:"&&/(^|\.)(wikimedia|wikipedia)\.org$/.test(u.hostname))el.src=u.href}
+  if(el.tagName==="A"&&href&&href.startsWith("/wiki/")){el.setAttribute("href",`https://${lang}.wikipedia.org${href.split("#")[0]}`);el.dataset.wiki="1"}
+ });
+ return doc.body.innerHTML;
+}
+async function loadWiki(value){
+ const info=wikiInfo(value),box=$("#wiki");if(!info||!box||!info.title)return;
+ box.textContent="読み込み中…";
+ try{
+  const j=await wikiAPI(info.lang,{action:"parse",page:info.title,prop:"text",redirects:"1",disableeditsection:"1"});
+  if(box.isConnected)box.innerHTML=`<h2>${escapeHTML(j.parse.title)}</h2>`+cleanWiki(j.parse.text,info.lang)+`<p class="hint">出典：<a href="${escapeHTML(value)}" target="_blank" rel="noopener noreferrer">Wikipediaの元記事</a>（CC BY-SA 4.0）。表示はCREAM用に整えています。</p>`;
+ }catch{if(box.isConnected)box.textContent="記事を読み込めませんでした。通信状態を確認して、更新を押してみてね。"}
+}
+async function searchWiki(q){
+ const box=$("#wiki");box.textContent="検索中…";
+ try{
+  const j=await wikiAPI("ja",{action:"query",list:"search",srsearch:q,srlimit:"10"});
+  if(box.isConnected)box.innerHTML=j.query.search.map(r=>`<div class="row"><a class="chip" data-wiki="1" href="${escapeHTML(wikiURL("ja",r.title))}">${escapeHTML(r.title)}</a></div>`).join("")||"見つかりませんでした。";
+ }catch{if(box.isConnected)box.textContent="検索できませんでした。通信状態を確認してね。"}
+}
+function webHTML(value){
+ const open='<div class="webactions"><button class="chip" id="openExternal">外で開く ↗</button><button class="chip" id="copyAddress">URLをコピー</button></div>';
+ const yt=youtubeId(value);
+ if(yt)return `<div class="toolview"><iframe class="video" src="https://www.youtube-nocookie.com/embed/${yt}" title="YouTube動画" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="hint">再生できないときは「外で開く」を使ってね。</p>${open}</div>`;
+ const w=wikiInfo(value);
+ if(w)return `<div class="toolview"><form class="wikisearch" id="wikiForm"><input id="wikiQuery" placeholder="Wikipediaを検索" aria-label="Wikipediaを検索"><button class="primary">検索</button></form>${open}<div class="wiki" id="wiki"></div></div>`;
+ return `<div class="toolview"><h1>🌐 外部サイト</h1><p>このタブのアドレス：</p><div class="webnote">${escapeHTML(value)}</div><p>外部サイトは埋め込み制限などがあるため、CREAMの外側のブラウザで開きます。ここではタブごとにアドレスを記録し、戻る・進む・更新を管理できます。</p><div class="webactions"><button class="primary" id="openExternal">外部サイトを開く ↗</button><button class="chip" id="copyAddress">URLをコピー</button></div><p class="hint">学校やネットワークの利用ルールに従って利用してください。</p></div>`}
+function toolHTML(name){
+ if(name==="メモ帳")return `<div class="toolview"><h1>📝 メモ帳</h1><p class="hint">入力内容はこの端末のブラウザに保存されます。</p><textarea id="memo" placeholder="ここにメモ...">${escapeHTML(localStorage.getItem("cream-memo")||"")}</textarea><p id="saved" class="hint">自動保存</p></div>`;
+ if(name==="電卓")return `<div class="toolview"><h1>🧮 電卓</h1><input id="calc" placeholder="例：12*(3+4)" inputmode="decimal"><div class="webactions"><button class="primary" id="calculate">計算する</button></div><h2 id="calcResult">結果：—</h2></div>`;
+ return `<div class="toolview"><h1>⏱️ タイマー</h1><input id="seconds" type="number" min="1" max="86400" value="60"><div class="webactions"><button class="primary" id="startTimer">スタート</button><button class="chip" id="stopTimer">停止</button></div><h2 id="timerDisplay">60 秒</h2></div>`;
+}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function pushEntry(entry){
+ const t=current();t.entries=t.entries.slice(0,t.index+1);t.entries.push(entry);t.index=t.entries.length-1;render();
+}
+function newTab(){const t=makeTab(nextId++);tabs.push(t);active=t.id;render()}
+function closeTab(id){
+ const gone=tabs.find(t=>t.id===id);if(!gone)return;
+ if(gone.entries.length>1||gone.entries[0].kind!=="home")closed=[...closed,gone].slice(-10);
+ if(tabs.length===1){tabs[0]=makeTab(tabs[0].id);active=tabs[0].id}
+ else{const idx=tabs.findIndex(t=>t.id===id);tabs=tabs.filter(t=>t.id!==id);if(active===id)active=tabs[Math.max(0,idx-1)].id}
+ render();
+}
+function normalize(q){q=q.trim();if(!q)return "";if(/^https?:\/\//i.test(q))return q;if(/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(q))return "https://"+q;return ENGINES[engine][1]+encodeURIComponent(q)}
+function navigate(q){const url=normalize(q);if(!url)return;const name=wikiInfo(url)?.title.replace(/_/g," ")||q.trim();const label=name.length>24?name.slice(0,24)+"…":name;visits=[{title:label||"Web",url,time:Date.now()},...visits].slice(0,200);pushEntry({kind:"web",title:label||"Web",value:url})}
+function goHome(){pushEntry({kind:"home",title:"CREAM",value:""})}
+function openTool(name){pushEntry({kind:"tool",title:name,value:name})}
+$("#tabs").addEventListener("auxclick",e=>{if(e.button!==1)return;const tab=e.target.closest(".tab");if(tab){e.preventDefault();closeTab(Number(tab.dataset.tabId))}});
+$("#tabs").addEventListener("mousedown",e=>{if(e.button===1&&e.target.closest(".tab"))e.preventDefault()});
+$("#navigate").onclick=()=>navigate($("#url").value);
+$("#url").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229)navigate(e.target.value)});
+$("#home").onclick=goHome;
+$("#back").onclick=()=>{const t=current();if(t.index>0){t.index--;render()}};
+$("#forward").onclick=()=>{const t=current();if(t.index<t.entries.length-1){t.index++;render()}};
+$("#reload").onclick=()=>{render();const entry=currentEntry();if(entry.kind==="web")alert("CREAM内のページ情報を再読み込みしました。外部サイトは開いた先のブラウザで更新してください。")};
+$("#bookmark").onclick=()=>{const e=currentEntry();if(e.kind!=="web"){alert("ブックマークに追加するには、先にURLを入力してください。");return}if(!bookmarks.some(b=>b.url===e.value)){bookmarks.push({title:e.title,url:e.value});saveState();alert("ブックマークに追加しました！")}else alert("登録済みです。")};
+$("#content").addEventListener("submit",e=>{if(e.target.id==="searchForm"){e.preventDefault();navigate($("#query").value)}});
+$("#content").addEventListener("click",e=>{
+ const url=e.target.closest("[data-url]")?.dataset.url;if(url)navigate(url);
+ const tool=e.target.closest("[data-tool]")?.dataset.tool;if(tool)openTool(tool);
+ const bm=e.target.closest("[data-bookmark]");if(bm){const b=bookmarks[Number(bm.dataset.bookmark)];if(b)navigate(b.url)}
+ if(e.target.id==="openExternal")window.open(currentEntry().value,"_blank","noopener,noreferrer");
+ if(e.target.id==="copyAddress"){const value=currentEntry().value;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).then(()=>alert("URLをコピーしました")).catch(()=>alert("コピーできませんでした"));else alert("この環境ではコピー機能を利用できません")}
+ if(e.target.id==="calculate"){const expr=$("#calc").value.trim();if(!/^[0-9+\-*/().%\s]+$/.test(expr)){alert("数字と + - * / % ( ) のみ入力できます");return}try{const result=Function('"use strict";return ('+expr+')')();$("#calcResult").textContent="結果："+(Number.isFinite(result)?result:"計算できません")}catch{$("#calcResult").textContent="計算できません"}}
+ if(e.target.id==="startTimer"){const n=Math.max(1,Math.min(86400,Math.floor(Number($("#seconds").value))||60));clearInterval(timerId);timerEnd=Date.now()+n*1000;timerId=setInterval(showTimer,250);showTimer()}
+ if(e.target.id==="stopTimer"){clearInterval(timerId);timerId=null;timerEnd=0}
+ const h=e.target.closest("[data-history]");if(h){const v=visits[Number(h.dataset.history)];if(v)navigate(v.url)}
+ if(e.target.id==="clearHistory"&&confirm("履歴をすべて消去する？")){visits=[];render()}
+ const un=e.target.closest("[data-unmark]");if(un&&confirm("このブックマークを削除する？")){bookmarks.splice(Number(un.dataset.unmark),1);render()}
+});
+$("#content").addEventListener("submit",e=>{if(e.target.id==="wikiForm"){e.preventDefault();const q=$("#wikiQuery").value.trim();if(q)searchWiki(q)}});
+$("#content").addEventListener("click",e=>{const a=e.target.closest("a[data-wiki]");if(a){e.preventDefault();navigate(a.href)}});
+$("#content").addEventListener("change",e=>{if(e.target.id==="engine"){engine=e.target.value;saveState()}});
+$("#content").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="calc")$("#calculate").click()});
+$("#dup").onclick=duplicateTab;$("#restore").onclick=restoreTab;
+$("#historyBtn").onclick=()=>pushEntry({kind:"history",title:"履歴",value:""});
+/* タブ並べ替え: マウスは少し動かす、タッチは長押ししてから */
+let drag=null,dragged=false;
+const box=$("#tabs");
+box.addEventListener("pointerdown",e=>{
+ const el=e.target.closest(".tab");if(!el||e.button!==0||!e.isPrimary||e.target.closest(".close"))return;
+ const d=drag={el,x:e.clientX,y:e.clientY,touch:e.pointerType!=="mouse",armed:false,moved:false};
+ if(d.touch)d.wait=setTimeout(()=>{d.armed=true;el.classList.add("dragging")},350);
+});
+box.addEventListener("touchmove",e=>{if(drag?.armed)e.preventDefault()},{passive:false});
+box.addEventListener("contextmenu",e=>{if(e.target.closest(".tab"))e.preventDefault()});
+window.addEventListener("pointermove",e=>{
+ const d=drag;if(!d||!e.isPrimary)return;
+ const far=Math.hypot(e.clientX-d.x,e.clientY-d.y)>8;
+ if(!d.armed){if(!far)return;if(d.touch){clearTimeout(d.wait);drag=null;return}d.armed=true;d.el.classList.add("dragging")}
+ d.moved=d.moved||far;
+ const r=box.getBoundingClientRect();if(e.clientX<r.left+30)box.scrollLeft-=10;if(e.clientX>r.right-30)box.scrollLeft+=10;
+ for(const o of box.querySelectorAll(".tab")){
+  const q=o.getBoundingClientRect();if(o===d.el||e.clientX<q.left||e.clientX>q.right)continue;
+  if(d.el.compareDocumentPosition(o)&Node.DOCUMENT_POSITION_FOLLOWING)d.el.before(o);else d.el.after(o);
+  break;
+ }
+});
+function endDrag(){
+ const d=drag;if(!d)return;drag=null;clearTimeout(d.wait);
+ if(!d.armed)return;
+ const order=[...box.querySelectorAll(".tab")].map(el=>Number(el.dataset.tabId));
+ tabs.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+ if(d.moved){dragged=true;setTimeout(()=>dragged=false,50)}
+ render();
+}
+window.addEventListener("pointerup",endDrag);window.addEventListener("pointercancel",endDrag);
+box.addEventListener("click",e=>{if(dragged){e.stopPropagation();e.preventDefault()}},true);
+$("#content").addEventListener("input",e=>{if(e.target.id==="memo"){try{localStorage.setItem("cream-memo",e.target.value);$("#saved").textContent="保存しました"}catch{$("#saved").textContent="保存できませんでした"}}});
+window.addEventListener("beforeunload",saveState);
+render();
+</script>
+</body>
+</html>
